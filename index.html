@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FSSW Parameter Prediction</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            margin: 0;
+        }
+
+        .container {
+            width: 400px;
+            margin: 60px auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .result {
+            background: #eee;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>FSSW Parameter Prediction</h2>
+
+<form id="form">
+
+<label>Joint Type</label>
+<select name="joint_type">
+    <option value="similar">Similar</option>
+    <option value="dissimilar">Dissimilar</option>
+</select>
+
+<label>Metal 1</label>
+<select name="metal_1">
+    <option value="aluminium">Aluminium</option>
+    <option value="copper">Copper</option>
+</select>
+
+<label>Metal 2</label>
+<select name="metal_2">
+    <option value="aluminium">Aluminium</option>
+    <option value="copper">Copper</option>
+</select>
+
+<label>Thickness(in mm)</label>
+<select name="thickness">
+    <option value="1.2">1.2</option>
+    <option value="1.6">1.6</option>
+    <option value="2">2</option>
+</select>
+
+<label>Property</label>
+<select name="property">
+    <option value="electrical_conductivity">Electrical Conductivity (S/m)</option>
+    <option value="lap_shear_strength">Lap Shear Strength (N/mm²)</option>
+    <option value="flexural_strength">Flexural Strength (N/mm²)</option>
+</select>
+
+<label>Experimental Value</label>
+<input name="value" placeholder="Enter the value in mm " required>
+
+<button type="submit">Predict</button>
+
+</form>
+
+<div id="error" class="error"></div>
+
+<div class="result" id="speed"></div>
+<div class="result" id="pr"></div>
+<div class="result" id="dt"></div>
+
+</div>
+
+<script>
+
+// 🔥 CHANGE THIS LINE ONLY
+const API_URL = "http://127.0.0.1:10000/predict";
+// const API_URL = "https://your-app-name.onrender.com/predict";
+
+document.getElementById("form").onsubmit = async (e) => {
+    e.preventDefault();
+
+    let data = Object.fromEntries(new FormData(e.target).entries());
+
+    try {
+        let res = await fetch(API_URL, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        let result = await res.json();
+
+        document.getElementById("speed").innerText =
+            "Speed: " + result.speed;
+
+        document.getElementById("pr").innerText =
+            "Plunge Rate: " + result.plunge_rate;
+
+        document.getElementById("dt").innerText =
+            "Dwell Time: " + result.dwell_time;
+
+        document.getElementById("error").innerText = "";
+
+    } catch (err) {
+        document.getElementById("error").innerText =
+            "❌ Failed to connect. Check backend.";
+    }
+};
+</script>
+
+</body>
+</html>
